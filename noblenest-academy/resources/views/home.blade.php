@@ -1,13 +1,190 @@
 @extends('layouts.app')
 
+@section('meta_title', 'NobleNest Global Academy | Family-First Learning Platform')
+@section('meta_description', 'Explore NobleNest Global Academy: a family-first learning platform with adaptive courses, onboarding guidance, and AI support for parents, students, teachers, and admins.')
+@section('meta_image', asset('og-home.png'))
+
 @section('content')
-<div class="p-5 mb-4 bg-white rounded-3 shadow-sm hero">
-  <div class="container py-5">
-    <h1 class="display-5 fw-bold">{{ I18n::get('home_title') }}</h1>
-    <p class="col-lg-8 fs-5 mt-3">{{ I18n::get('home_subtitle') }}</p>
-    <div class="d-flex gap-2 mt-3">
-      <a class="btn btn-primary btn-lg" href="#assistantModal" data-bs-toggle="modal">{{ I18n::get('get_weekly_plan') }}</a>
-      <a class="btn btn-outline-secondary btn-lg" href="/admin/courses">{{ I18n::get('manage_courses') }}</a>
+<style>
+  .hero-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2rem;
+    padding: clamp(1.75rem, 3vw, 3rem);
+    background:
+      radial-gradient(circle at 16% 18%, rgba(242, 165, 65, 0.24), transparent 18%),
+      radial-gradient(circle at 86% 14%, rgba(13, 92, 99, 0.18), transparent 24%),
+      linear-gradient(145deg, rgba(255,255,255,0.90), rgba(239,244,246,0.88));
+    border: 1px solid rgba(24, 34, 47, 0.08);
+    box-shadow: 0 28px 70px rgba(24, 34, 47, 0.12);
+  }
+  .hero-stage::after {
+    content: '';
+    position: absolute;
+    inset: auto -8% -22% auto;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(13,92,99,0.14), transparent 70%);
+  }
+  .hero-metric,
+  .spotlight-card,
+  .dashboard-card {
+    background: rgba(255,255,255,0.78);
+    border: 1px solid rgba(24, 34, 47, 0.08);
+    box-shadow: 0 22px 44px rgba(24, 34, 47, 0.08);
+  }
+  .hero-metric {
+    border-radius: 1.25rem;
+    padding: 1rem 1.1rem;
+  }
+  .hero-orbit {
+    position: relative;
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+  }
+  .hero-orbit__core {
+    width: 280px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.94);
+    color: #18222f;
+    border: 1px solid rgba(24, 34, 47, 0.08);
+    box-shadow: 0 28px 60px rgba(13, 92, 99, 0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+  .hero-orbit__ring,
+  .hero-orbit__dot {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .hero-orbit__ring {
+    inset: 7%;
+    border: 1px dashed rgba(13, 92, 99, 0.20);
+  }
+  .hero-orbit__dot {
+    width: 68px;
+    height: 68px;
+    display: grid;
+    place-items: center;
+    background: rgba(255,255,255,0.92);
+    box-shadow: 0 18px 36px rgba(24,34,47,0.10);
+    border: 1px solid rgba(24, 34, 47, 0.08);
+    font-size: 1.35rem;
+  }
+  .hero-orbit__dot--one { top: 8%; left: 12%; }
+  .hero-orbit__dot--two { top: 18%; right: 2%; }
+  .hero-orbit__dot--three { bottom: 12%; left: 4%; }
+  .hero-orbit__dot--four { bottom: 4%; right: 14%; }
+  .hero-brand-mark {
+    width: 116px;
+    height: 116px;
+    border-radius: 1.75rem;
+    box-shadow: 0 18px 36px rgba(24,34,47,0.10);
+    margin-bottom: 1rem;
+  }
+  .spotlight-card,
+  .dashboard-card {
+    border-radius: 1.4rem;
+    padding: 1.25rem;
+    height: 100%;
+  }
+  .spotlight-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(13, 92, 99, 0.08);
+    color: #0d5c63;
+    font-size: 1.4rem;
+  }
+  .section-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #0d5c63;
+  }
+  .dashboard-kpi {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .subscription-shell {
+    border-radius: 1.25rem;
+    border: 1px solid rgba(24, 34, 47, 0.08);
+    box-shadow: 0 18px 36px rgba(24, 34, 47, 0.08);
+  }
+  @media (max-width: 991.98px) {
+    .hero-orbit { margin-top: 2rem; }
+    .hero-orbit__core { width: 220px; }
+  }
+</style>
+
+<div class="hero-stage hero mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7 position-relative">
+      <div class="section-eyebrow mb-3">Adaptive learning platform</div>
+      <h1 class="display-4 fw-bold mb-3">{{ I18n::get('home_title') }}</h1>
+      <p class="col-lg-10 fs-5 text-muted mt-3 mb-4">{{ I18n::get('home_subtitle') }}</p>
+      <div class="d-flex gap-2 mt-3 flex-wrap">
+      <button class="btn btn-primary btn-lg" type="button" onclick="openAIModal()">{{ I18n::get('get_weekly_plan') }}</button>
+      @auth
+        @if(auth()->user()->role === 'Admin')
+          <a class="btn btn-outline-secondary btn-lg" href="{{ route('admin.courses.index') }}">{{ I18n::get('manage_courses') }}</a>
+        @else
+          <a class="btn btn-outline-secondary btn-lg" href="{{ route('onboarding.show') }}"><i class="bi bi-rocket-takeoff"></i> Get Started</a>
+        @endif
+      @else
+        <a class="btn btn-outline-secondary btn-lg" href="{{ route('register') }}"><i class="bi bi-person-plus"></i> Register Free</a>
+      @endauth
+      </div>
+      <div class="row g-3 mt-4">
+        <div class="col-sm-4">
+          <div class="hero-metric">
+            <div class="section-eyebrow mb-2">Coverage</div>
+            <div class="dashboard-kpi">1200+</div>
+            <div class="text-muted small">activities across early years, language, and STEM tracks</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="hero-metric">
+            <div class="section-eyebrow mb-2">Languages</div>
+            <div class="dashboard-kpi">6</div>
+            <div class="text-muted small">locales supported for child-friendly delivery and parent guidance</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="hero-metric">
+            <div class="section-eyebrow mb-2">AI loop</div>
+            <div class="dashboard-kpi">Live</div>
+            <div class="text-muted small">assistant, job orchestration, review, and publishing in one workflow</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="hero-orbit">
+        <div class="hero-orbit__ring"></div>
+        <div class="hero-orbit__core">
+          <img src="{{ asset('brand/noblenest-logo.svg') }}" alt="NobleNest Global Academy logo" class="hero-brand-mark">
+          <div class="section-eyebrow mb-2">NobleNest Global Academy</div>
+          <h3 class="fw-bold mb-2">Next-gen family learning</h3>
+          <p class="mb-0 small text-muted">A single workspace for curriculum, onboarding, AI support, and role-aware learning journeys.</p>
+        </div>
+        <div class="hero-orbit__dot hero-orbit__dot--one"><i class="bi bi-translate"></i></div>
+        <div class="hero-orbit__dot hero-orbit__dot--two"><i class="bi bi-robot"></i></div>
+        <div class="hero-orbit__dot hero-orbit__dot--three"><i class="bi bi-palette2"></i></div>
+        <div class="hero-orbit__dot hero-orbit__dot--four"><i class="bi bi-puzzle"></i></div>
+      </div>
     </div>
   </div>
 </div>
@@ -18,62 +195,135 @@
   $theme = session('theme', $role === 'Parent' ? 'professional' : ($role === 'Student' ? 'playful' : 'professional'));
   $isPlayful = $theme === 'playful';
 @endphp
-@if($user)
-  @if($role === 'Parent')
-    <div class="row g-4 mb-4">
-      <div class="col-md-6">
-        <div class="card shadow-sm border-0 h-100">
-          <div class="card-body">
-            <h4 class="card-title mb-3"><i class="bi bi-bar-chart-line text-primary"></i> Child Progress</h4>
-            <ul class="list-group list-group-flush">
-              @foreach($user->children ?? [] as $child)
-                <li class="list-group-item d-flex align-items-center justify-content-between">
-                  <span><i class="bi bi-person-circle me-2"></i>{{ $child->name }}</span>
-                  <span class="badge bg-success">{{ $child->progress ?? '0%' }}</span>
-                </li>
-              @endforeach
-            </ul>
-            <a href="/children" class="btn btn-outline-primary mt-3">Manage Children</a>
+
+{{-- Admin Dashboard --}}
+@if($user && $role === 'Admin')
+  <div class="row g-4 mb-4">
+    @php
+      $courseCount = \App\Models\Course::count();
+      $activityCount = \App\Models\Activity::count();
+      $userCount = \App\Models\User::where('role', '!=', 'Admin')->count();
+      $jobCount = \App\Models\AIJob::where('status', 'queued')->count();
+      $pendingJobs = \App\Models\AIJob::where('moderation_status', 'pending')->where('status', 'completed')->count();
+    @endphp
+    <div class="col-12 mb-2">
+      <h4 class="fw-bold text-primary"><i class="bi bi-speedometer2"></i> Admin Dashboard</h4>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{{ route('admin.courses.index') }}" class="text-decoration-none">
+        <div class="dashboard-card text-center h-100">
+          <div>
+            <div class="fs-1 text-primary fw-bold">{{ $courseCount }}</div>
+            <div class="text-muted small">Courses</div>
           </div>
         </div>
-      </div>
-      <div class="col-md-6">
-        <div class="card shadow-sm border-0 h-100">
-          <div class="card-body">
-            <h4 class="card-title mb-3"><i class="bi bi-bell text-info"></i> Announcements</h4>
-            <ul class="list-unstyled mb-0">
-              <li><i class="bi bi-star-fill text-warning"></i> New STEM activities added!</li>
-              <li><i class="bi bi-gift text-success"></i> Invite friends and earn rewards.</li>
-            </ul>
-            <a href="/profile" class="btn btn-outline-info mt-3">View Profile</a>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="/admin/activities" class="text-decoration-none">
+        <div class="dashboard-card text-center h-100">
+          <div>
+            <div class="fs-1 text-success fw-bold">{{ $activityCount }}</div>
+            <div class="text-muted small">Activities</div>
           </div>
         </div>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{{ route('admin.analytics.index') }}" class="text-decoration-none">
+        <div class="dashboard-card text-center h-100">
+          <div>
+            <div class="fs-1 text-info fw-bold">{{ $userCount }}</div>
+            <div class="text-muted small">Users</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{{ route('admin.orchestrator.index') }}" class="text-decoration-none">
+        <div class="dashboard-card text-center h-100">
+          <div>
+            <div class="fs-1 fw-bold {{ $pendingJobs > 0 ? 'text-warning' : 'text-secondary' }}">{{ $jobCount + $pendingJobs }}</div>
+            <div class="text-muted small">AI Jobs{{ $pendingJobs > 0 ? ' ('.$pendingJobs.' need review)' : '' }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-12">
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ route('admin.orchestrator.index') }}" class="btn btn-primary"><i class="bi bi-robot"></i> AI Orchestrator</a>
+        <a href="{{ route('admin.analytics.index') }}" class="btn btn-outline-info"><i class="bi bi-bar-chart-line"></i> Analytics</a>
+        <a href="{{ route('admin.courses.create') }}" class="btn btn-outline-success"><i class="bi bi-plus-circle"></i> New Course</a>
+        <a href="{{ route('admin.curriculum') }}" class="btn btn-outline-secondary"><i class="bi bi-diagram-3"></i> Curriculum Map</a>
       </div>
     </div>
-  @elseif($role === 'Student')
-    <div class="row g-4 mb-4">
-      <div class="col-12">
-        <div class="card shadow-lg border-0 h-100 text-center playful-font" style="background:linear-gradient(120deg,#ffe6fa 0%,#e0f7fa 100%);">
-          <div class="card-body">
-            <h2 class="mb-3"><i class="bi bi-emoji-smile text-pink"></i> Welcome, {{ $user->name }}!</h2>
-            <div class="mb-4">
-              <span class="badge bg-pink fs-5">{{ $user->progress ?? '0%' }} Complete</span>
-              <div class="progress mt-2" style="height:1.5rem;">
-                <div class="progress-bar bg-pink" role="progressbar" style="width:{{ $user->progress ?? 0 }}%">{{ $user->progress ?? 0 }}%</div>
-              </div>
-            </div>
-            <div class="mb-3">
-              <span class="badge bg-warning text-dark me-2"><i class="bi bi-star-fill"></i> {{ $user->badges ?? 0 }} Badges</span>
-              <span class="badge bg-info text-dark"><i class="bi bi-trophy"></i> {{ $user->achievements ?? 0 }} Achievements</span>
-            </div>
-            <a href="/activities" class="btn btn-lg btn-pink mt-2"><i class="bi bi-controller"></i> Start Learning</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  @endif
+  </div>
 @endif
 
+{{-- Parent Dashboard --}}
+@if($user && $role === 'Parent')
+  <div class="row g-4 mb-4">
+    @php
+      $children = \App\Models\User::where('parent_id', $user->id)->where('role', 'Child')->get();
+    @endphp
+    <div class="col-md-6">
+      <div class="dashboard-card h-100">
+        <div>
+          <h4 class="card-title mb-3"><i class="bi bi-people text-primary"></i> My Children</h4>
+          @forelse($children as $child)
+            <div class="d-flex align-items-center justify-content-between mb-2 p-2 bg-light rounded">
+              <div>
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ $child->id }}" style="width:36px;height:36px;border-radius:50%;" class="me-2">
+                <span class="fw-semibold">{{ $child->name }}</span>
+                <span class="text-muted small ms-1">· Age {{ $child->age ?? '?' }} · {{ strtoupper($child->preferred_language ?? 'en') }}</span>
+              </div>
+              <a href="{{ route('children.edit', $child) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            </div>
+          @empty
+            <p class="text-muted small">No children added yet.</p>
+          @endforelse
+          <div class="mt-3 d-flex gap-2">
+            <a href="{{ route('children.create') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-circle"></i> Add Child</a>
+            <a href="{{ route('children.index') }}" class="btn btn-outline-secondary btn-sm">Manage All</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="dashboard-card h-100">
+        <div>
+          <h4 class="card-title mb-3"><i class="bi bi-bell text-info"></i> What's New</h4>
+          <ul class="list-unstyled mb-0">
+            <li class="mb-2"><i class="bi bi-star-fill text-warning me-2"></i> New STEM robotics activities added!</li>
+            <li class="mb-2"><i class="bi bi-translate text-primary me-2"></i> Korean language pack now available.</li>
+            <li class="mb-2"><i class="bi bi-gift text-success me-2"></i> Invite friends and earn rewards.</li>
+            <li class="mb-2"><i class="bi bi-robot text-info me-2"></i> AI-generated activity plans ready.</li>
+          </ul>
+          <a href="{{ route('onboarding.show') }}" class="btn btn-outline-primary btn-sm mt-3"><i class="bi bi-sliders"></i> Update Preferences</a>
+        </div>
+      </div>
+    </div>
+  </div>
+@endif
+
+{{-- Student/Child Dashboard --}}
+@if($user && ($role === 'Student' || $role === 'Child'))
+  <div class="row g-4 mb-4">
+    <div class="col-12">
+      <div class="dashboard-card h-100 text-center playful-font" style="background:linear-gradient(120deg,rgba(255,255,255,0.84) 0%,rgba(229,246,247,0.84) 100%);">
+        <div>
+          <h2 class="mb-3"><i class="bi bi-emoji-smile text-warning"></i> Welcome, {{ $user->name }}!</h2>
+          <div class="mb-3">
+            <span class="badge bg-warning text-dark me-2"><i class="bi bi-star-fill"></i> Keep going!</span>
+          </div>
+          <a href="{{ route('activities.index') }}" class="btn btn-lg btn-primary mt-2"><i class="bi bi-controller"></i> Start Learning</a>
+        </div>
+      </div>
+    </div>
+  </div>
+@endif
+
+{{-- Subscription status --}}
 @if(Auth::check())
   @php
     $subscription = null;
@@ -84,97 +334,49 @@
           ->where('ends_at', '>', now())
           ->first();
       }
-    } catch (\Throwable $e) {
-      // ignore DB errors in contexts where tables may not be migrated (e.g., tests)
-    }
+    } catch (\Throwable $e) { }
   @endphp
-  <div class="alert {{ $subscription ? 'alert-success' : 'alert-warning' }} mt-4">
+  <div class="alert {{ $subscription ? 'alert-success' : 'alert-warning' }} subscription-shell mt-4">
     @if($subscription)
-      Subscription active until <strong>{{ optional($subscription->ends_at)->format('F j, Y') }}</strong>.
+      <i class="bi bi-check-circle-fill me-2"></i> Subscription active until <strong>{{ optional($subscription->ends_at)->format('F j, Y') }}</strong>.
     @else
-      No active subscription. <a href="/checkout" class="btn btn-sm btn-primary ms-2">Subscribe now</a>
+      <i class="bi bi-exclamation-circle-fill me-2"></i> No active subscription.
+      <a href="/checkout" class="btn btn-sm btn-primary ms-2">Subscribe now</a>
     @endif
   </div>
 @endif
 
-<!-- AI Assistant Modal -->
-<div class="modal fade" id="assistantModal" tabindex="-1" aria-labelledby="assistantLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="assistantLabel">{{ I18n::get('ai_onboarding_assistant') }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div id="assistant-chat" class="mb-3" style="max-height:300px;overflow-y:auto;background:#f8f9fa;padding:1rem;border-radius:8px;min-height:120px;"></div>
-        <form id="assistant-form" class="d-flex gap-2">
-          <input type="text" id="assistant-input" class="form-control" placeholder="{{ I18n::get('ask_ai_placeholder') }}" autocomplete="off" required>
-          <button type="submit" class="btn btn-primary">{{ I18n::get('send') }}</button>
-        </form>
-        <div id="assistant-suggestions" class="mt-3"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ I18n::get('close') }}</button>
-      </div>
+{{-- Course Category Cards (visible to all) --}}
+@if(!$user || in_array($role, ['Parent', 'Admin', null]))
+<div class="row g-4 mt-4">
+  <div class="col-12">
+    <div class="section-eyebrow mb-2">Platform highlights</div>
+    <h4 class="fw-bold text-secondary">Built to feel alive, guided, and role-aware</h4>
+  </div>
+  <div class="col-md-4">
+    <div class="spotlight-card text-center">
+      <div class="spotlight-icon mx-auto mb-3"><i class="bi bi-people-fill"></i></div>
+        <h5 class="card-title">Parent Academy</h5>
+        <p class="text-muted small">{{ I18n::get('parent_academy_desc') }}</p>
+        <span class="badge bg-light text-dark border">6 courses · 57 modules</span>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="spotlight-card text-center">
+      <div class="spotlight-icon mx-auto mb-3"><i class="bi bi-flower1"></i></div>
+        <h5 class="card-title">Early Years (0–6)</h5>
+        <p class="text-muted small">{{ I18n::get('early_years_desc') }}</p>
+        <span class="badge bg-light text-dark border">1200+ activities · 72 monthly units</span>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="spotlight-card text-center">
+      <div class="spotlight-icon mx-auto mb-3"><i class="bi bi-cpu-fill"></i></div>
+        <h5 class="card-title">STEM (7–10)</h5>
+        <p class="text-muted small">{{ I18n::get('stem_desc') }}</p>
+        <span class="badge bg-light text-dark border">Robotics · Coding · Web</span>
     </div>
   </div>
 </div>
-@endsection
-
-@section('scripts')
-<script>
-(function() {
-  const chat = document.getElementById('assistant-chat');
-  const form = document.getElementById('assistant-form');
-  const input = document.getElementById('assistant-input');
-  const suggestions = document.getElementById('assistant-suggestions');
-  function appendMessage(msg, sender) {
-    const div = document.createElement('div');
-    div.className = sender === 'user' ? 'text-end mb-2' : 'text-start mb-2';
-    div.innerHTML = `<span class="badge bg-${sender==='user'?'primary':'info'}">${sender==='user'?'You':'AI'}</span> <span>${msg}</span>`;
-    chat.appendChild(div);
-    chat.scrollTop = chat.scrollHeight;
-  }
-  form.onsubmit = function(e) {
-    e.preventDefault();
-    const msg = input.value.trim();
-    if (!msg) return;
-    appendMessage(msg, 'user');
-    input.value = '';
-    fetch('/ai/assistant/message', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-      },
-      body: JSON.stringify({ message: msg })
-    })
-    .then(r => r.json())
-    .then(data => {
-      appendMessage(data.reply, 'ai');
-      if (data.suggestions) {
-        suggestions.innerHTML = data.suggestions.map(s => `<button type='button' class='btn btn-sm btn-outline-secondary m-1'>${s}</button>`).join('');
-        Array.from(suggestions.querySelectorAll('button')).forEach(btn => {
-          btn.onclick = () => {
-            input.value = btn.textContent;
-            form.dispatchEvent(new Event('submit'));
-          };
-        });
-      }
-    });
-  };
-})();
-</script>
-<script>
-// Confetti on achievement (for kids)
-@if($isPlayful)
-  setTimeout(()=>{
-    if(document.querySelector('.progress-bar.bg-pink') && parseInt(document.querySelector('.progress-bar.bg-pink').innerText) >= 100) {
-      import('https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js').then(({default:confetti})=>{
-        confetti({particleCount:150,spread:90,origin:{y:0.7}});
-      });
-    }
-  }, 500);
 @endif
-</script>
 @endsection
